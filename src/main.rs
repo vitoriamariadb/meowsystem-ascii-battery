@@ -219,6 +219,7 @@ pub enum Message {
     AdjustFontSize(i16),
     AdjustBlockCount(i16),
     AdjustSpacing(i16),
+    Surface(cosmic::surface::Action),
 }
 
 impl Default for PopupTab {
@@ -631,6 +632,12 @@ impl Application for BatteryApplet {
 
                 save_needed = true;
             }
+
+            Message::Surface(acao) => {
+                return cosmic::task::message(cosmic::Action::Cosmic(
+                    cosmic::app::Action::Surface(acao),
+                ));
+            }
         }
 
         if save_needed {
@@ -856,7 +863,18 @@ impl Application for BatteryApplet {
             mouse_area(content)
                 .on_press(Message::ToggleMenu);
 
-        self.core.applet.autosize_window(clickable).into()
+        let dica = format!("{}%", self.battery_percentage.min(100));
+
+        self.core
+            .applet
+            .autosize_window(self.core.applet.applet_tooltip(
+                clickable,
+                dica,
+                self.popup.is_some(),
+                Message::Surface,
+                None,
+            ))
+            .into()
     }
 
     fn view_window(
