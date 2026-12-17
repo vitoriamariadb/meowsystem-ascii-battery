@@ -219,7 +219,7 @@ pub enum Message {
     AdjustFontSize(i16),
     AdjustBlockCount(i16),
     AdjustSpacing(i16),
-    Surface(cosmic::surface::Action),
+    Surface(cosmic::surface::Action<Message>),
 }
 
 impl Default for PopupTab {
@@ -634,9 +634,7 @@ impl Application for BatteryApplet {
             }
 
             Message::Surface(acao) => {
-                return cosmic::task::message(cosmic::Action::Cosmic(
-                    cosmic::app::Action::Surface(acao),
-                ));
+                return cosmic::surface::surface_task(acao);
             }
         }
 
